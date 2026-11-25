@@ -36,7 +36,20 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // 3. Mata Kuliah Dasar (Modul 3)
+        // TODO 8: Tambahkan minimal 2 mata kuliah lagi dengan semester berbeda, 1 mahasiswa tambahan, 2 tugas, dan contoh data submission
+
+        // 2b. Akun Mahasiswa Tambahan
+        $mahasiswa2 = User::updateOrCreate(
+            ['email' => 'siti@celoe.test'],
+            [
+                'name' => 'Siti Nurhaliza',
+                'password' => Hash::make('mahasiswa123'),
+                'role' => 'mahasiswa',
+                'nomor_induk' => '1301210002',
+            ]
+        );
+
+        // 3. Mata Kuliah Dasar (Modul 3) & Mata Kuliah Tambahan (Modul 4)
         $course1 = MataKuliah::updateOrCreate(
             ['kode_mk' => 'IF301'],
             [
@@ -48,8 +61,35 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // 4. Daftarkan Mahasiswa ke Mata Kuliah Pertama (status approved)
+        $course2 = MataKuliah::updateOrCreate(
+            ['kode_mk' => 'IF204'],
+            [
+                'nama_mk' => 'Basis Data Relasional',
+                'deskripsi' => 'Mata kuliah perancangan basis data relasional, normalisasi, ERD, dan optimasi query SQL.',
+                'sks' => 3,
+                'semester' => 'Ganjil 2026/2027',
+                'dosen_id' => $dosen->id,
+            ]
+        );
+
+        $course3 = MataKuliah::updateOrCreate(
+            ['kode_mk' => 'IF402'],
+            [
+                'nama_mk' => 'Arsitektur Layanan Awan',
+                'deskripsi' => 'Mata kuliah perancangan sistem terdistribusi, containerization, dan deployment aplikasi pada cloud infrastructure.',
+                'sks' => 2,
+                'semester' => 'Genap 2026/2027',
+                'dosen_id' => $dosen->id,
+            ]
+        );
+
+        // 4. Daftarkan Mahasiswa ke Mata Kuliah (status approved)
         $course1->students()->syncWithoutDetaching([
+            $mahasiswa1->id => ['status' => 'approved'],
+            $mahasiswa2->id => ['status' => 'approved'],
+        ]);
+
+        $course2->students()->syncWithoutDetaching([
             $mahasiswa1->id => ['status' => 'approved'],
         ]);
 
@@ -62,6 +102,41 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // TODO 8: Tambahkan minimal 2 mata kuliah lagi dengan semester berbeda, 1 mahasiswa tambahan, 2 tugas, dan contoh data submission
+        // 6. Tambahkan 2 Tugas & Contoh Submission
+        $assignment1 = Assignment::updateOrCreate(
+            ['course_id' => $course1->id, 'judul' => 'Tugas 1: Implementasi Middleware & Eloquent ORM'],
+            [
+                'deskripsi' => 'Jelaskan cara kerja Route Middleware untuk proteksi peran pengguna serta implementasi relasi Eloquent pada studi kasus CeLOE LMS.',
+                'deadline' => now()->addDays(7),
+            ]
+        );
+
+        $assignment2 = Assignment::updateOrCreate(
+            ['course_id' => $course1->id, 'judul' => 'Tugas 2: Implementasi Penilaian & Ekspor CSV'],
+            [
+                'deskripsi' => 'Buatlah ringkasan mekanisme validasi nilai mahasiswa dan penggunaan StreamedResponse untuk menghasilkan file CSV pada Laravel.',
+                'deadline' => now()->addDays(14),
+            ]
+        );
+
+        Submission::updateOrCreate(
+            ['assignment_id' => $assignment1->id, 'user_id' => $mahasiswa1->id],
+            [
+                'jawaban' => 'Middleware di Laravel berfungsi menyaring HTTP request sebelum mencapai controller. Pada CeLOE LMS, RoleMiddleware memeriksa apakah role pengguna sesuai dengan parameter route.',
+                'nilai' => 80,
+                'catatan_dosen' => 'Penjelasan sangat terstruktur dan tepat sasaran. Pertahankan!',
+                'submitted_at' => now()->subDays(1),
+            ]
+        );
+
+        Submission::updateOrCreate(
+            ['assignment_id' => $assignment1->id, 'user_id' => $mahasiswa2->id],
+            [
+                'jawaban' => 'Eloquent ORM mempermudah manipulasi data menggunakan model PHP serta mendefinisikan relasi antar tabel seperti belongsTo, hasMany, dan belongsToMany secara deklaratif.',
+                'nilai' => 90,
+                'catatan_dosen' => 'Catatan sangat baik, contoh relasi tepat.',
+                'submitted_at' => now()->subHours(12),
+            ]
+        );
     }
 }
